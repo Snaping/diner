@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS Diner - CSS 选择器训练游戏</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部导航 -->
+    <header class="header">
+      <h1 class="logo">CSS Diner <span class="logo-emoji">🍽️</span></h1>
+      <nav class="header-nav">
+        <button id="btn-editor" class="nav-btn" title="关卡编辑器">📝 编辑器</button>
+        <button id="btn-reset" class="nav-btn" title="重置进度">🔄 重置</button>
+      </nav>
+    </header>
+
+    <main class="main-layout">
+      <!-- 左侧关卡列表 -->
+      <aside class="level-sidebar">
+        <h2 class="sidebar-title">关卡列表</h2>
+        <div id="level-list" class="level-list"></div>
+      </aside>
+
+      <!-- 右侧游戏区域 -->
+      <section class="game-area">
+        <!-- 关卡信息 -->
+        <div class="level-info">
+          <div class="level-header">
+            <span id="level-number" class="level-badge">第 1 关</span>
+            <h2 id="level-title" class="level-title">选择盘子</h2>
+          </div>
+          <p id="level-desc" class="level-desc">使用类型选择器选择所有的盘子</p>
+          <div id="level-hint-area" class="hint-area hidden">
+            <p id="hint-text" class="hint-text"></p>
+          </div>
+        </div>
+
+        <!-- 桌面视觉区域 -->
+        <div class="table-wrapper">
+          <div class="table-edge">
+            <div id="table-surface" class="table-surface">
+              <!-- 食物元素将在这里动态渲染 -->
+            </div>
+          </div>
+          <div class="table-leg"></div>
+        </div>
+
+        <!-- CSS 编辑器 -->
+        <div class="editor-section">
+          <div class="editor-header">
+            <span class="editor-label">CSS 编辑器</span>
+            <span class="editor-filename">style.css</span>
+          </div>
+          <div class="editor-input-wrapper">
+            <div class="line-numbers">
+              <span>1</span>
+              <span>2</span>
+              <span>3</span>
+            </div>
+            <div class="editor-content">
+              <div class="editor-line dim">/* 输入你的 CSS 选择器 */</div>
+              <div class="editor-input-line">
+                <input
+                  type="text"
+                  id="selector-input"
+                  class="selector-input"
+                  placeholder="输入选择器..."
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <span class="cursor-blink">{</span>
+              </div>
+              <div class="editor-line dim">  /* 选中的元素将被高亮 */</div>
+              <div class="editor-line dim">}</div>
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button id="btn-submit" class="btn btn-primary">✅ 提交</button>
+            <button id="btn-hint" class="btn btn-hint">💡 提示</button>
+            <button id="btn-answer" class="btn btn-answer">📖 答案</button>
+          </div>
+        </div>
+
+        <!-- HTML 视图 -->
+        <div class="html-viewer">
+          <div class="viewer-header">
+            <span class="viewer-label">HTML 视图</span>
+            <span class="viewer-filename">table.html</span>
+          </div>
+          <pre id="html-view" class="html-code"></pre>
+        </div>
+      </section>
+    </main>
+
+    <!-- 结果弹窗 -->
+    <div id="result-overlay" class="overlay hidden">
+      <div class="result-modal">
+        <div id="result-icon" class="result-icon"></div>
+        <h3 id="result-title" class="result-title"></h3>
+        <p id="result-message" class="result-message"></p>
+        <div id="result-answer" class="result-answer hidden">
+          <span class="answer-label">参考答案：</span>
+          <code id="answer-code"></code>
+        </div>
+        <button id="btn-result-close" class="btn btn-primary">继续</button>
+      </div>
+    </div>
+
+    <!-- 关卡编辑器弹窗 -->
+    <div id="editor-overlay" class="overlay hidden">
+      <div class="editor-modal">
+        <div class="modal-header">
+          <h2>📝 关卡编辑器</h2>
+          <button id="btn-close-editor" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="ed-title">关卡标题</label>
+            <input type="text" id="ed-title" placeholder="例：选择红色苹果">
+          </div>
+          <div class="form-group">
+            <label for="ed-desc">关卡描述</label>
+            <input type="text" id="ed-desc" placeholder="例：使用类选择器选择红色的苹果">
+          </div>
+          <div class="form-group">
+            <label for="ed-html">HTML 结构</label>
+            <textarea id="ed-html" rows="6" placeholder='例：<plate><apple class="red"/></plate><bento><orange/></bento>'></textarea>
+          </div>
+          <div class="form-group">
+            <label for="ed-answer">正确选择器</label>
+            <input type="text" id="ed-answer" placeholder="例：apple.red">
+          </div>
+          <div class="form-group">
+            <label for="ed-hint">提示信息</label>
+            <input type="text" id="ed-hint" placeholder="例：试试组合类型选择器和类选择器">
+          </div>
+          <div class="editor-preview">
+            <h3>预览</h3>
+            <div id="ed-preview-table" class="table-surface preview-table"></div>
+          </div>
+          <div class="editor-actions-modal">
+            <button id="btn-ed-preview" class="btn btn-hint">👁️ 预览</button>
+            <button id="btn-ed-save" class="btn btn-primary">💾 保存关卡</button>
+            <button id="btn-ed-export" class="btn btn-answer">📤 导出 JSON</button>
+            <button id="btn-ed-import" class="btn btn-hint">📥 导入 JSON</button>
+            <input type="file" id="ed-import-file" accept=".json" class="hidden">
+          </div>
+          <div id="custom-levels-list" class="custom-levels-list">
+            <h3>自定义关卡</h3>
+            <div id="custom-levels-container"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI 提示弹窗 -->
+    <div id="ai-hint-overlay" class="overlay hidden">
+      <div class="ai-hint-modal">
+        <div class="modal-header">
+          <h2>🤖 AI 选择器助手</h2>
+          <button id="btn-close-ai" class="close-btn">&times;</button>
+        </div>
+        <div class="ai-hint-body">
+          <div id="ai-hint-content" class="ai-hint-content">
+            <p>正在分析关卡...</p>
+          </div>
+          <div class="ai-hint-actions">
+            <button id="btn-ai-more" class="btn btn-hint">🔍 更多提示</button>
+            <button id="btn-ai-apply" class="btn btn-primary">✨ 应用建议</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
